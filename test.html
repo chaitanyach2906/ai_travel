@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus - Advanced AI Itinerary Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    
+    <!-- CSS animated falling autumn leaves -->
+    <div class="leaves-container">
+        <div class="leaf"></div><div class="leaf"></div><div class="leaf"></div>
+        <div class="leaf"></div><div class="leaf"></div><div class="leaf"></div>
+        <div class="leaf"></div><div class="leaf"></div><div class="leaf"></div>
+        <div class="leaf"></div><div class="leaf"></div><div class="leaf"></div>
+    </div>
+    
+    <header>
+        <div class="header-content glass-panel">
+            <h1>Autumn Journeys</h1>
+            <p>Your Serene Travel Companion</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Input Section -->
+        <section class="input-card glass-panel">
+            <h2>Craft Your Experience</h2>
+            <form id="itinerary-form">
+                <div class="form-row grid-2">
+                    <div class="form-group">
+                        <label for="destination">Where to?</label>
+                        <input type="text" id="destination" name="destination" placeholder="e.g., Kyoto, Japan" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="vibe">Vibe / Interests</label>
+                        <input type="text" id="vibe" name="vibe" placeholder="e.g., shrines, street food" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Experience Moods (Select multiple)</label>
+                        <div class="checkbox-group" id="mood-group">
+                            <label class="mood-lbl"><input type="checkbox" name="mood" value="adventurous"> Adventurous</label>
+                            <label class="mood-lbl"><input type="checkbox" name="mood" value="relaxed" checked> Relaxed</label>
+                            <label class="mood-lbl"><input type="checkbox" name="mood" value="cultural" checked> Cultural</label>
+                            <label class="mood-lbl"><input type="checkbox" name="mood" value="romantic"> Romantic</label>
+                            <label class="mood-lbl"><input type="checkbox" name="mood" value="scenic"> Scenic</label>
+                            <label class="mood-lbl"><input type="checkbox" name="mood" value="foodie"> Foodie</label>
+                            <label class="mood-lbl"><input type="checkbox" name="mood" value="historical"> Historical</label>
+                            <label class="mood-lbl"><input type="checkbox" name="mood" value="nightlife"> Nightlife</label>
+                            <label class="mood-lbl"><input type="checkbox" name="mood" value="nature"> Nature</label>
+                            <label class="mood-lbl"><input type="checkbox" name="mood" value="shopping"> Shopping</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row grid-3">
+
+                    <div class="form-group">
+                        <label for="budget">Credit Limit</label>
+                        <select id="budget" name="budget" required>
+                            <option value="budget">Budget Friendly (Low)</option>
+                            <option value="moderate">Moderate (Standard)</option>
+                            <option value="luxury">Luxury (High)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="days">Duration (Days)</label>
+                        <input type="number" id="days" name="days" min="1" max="14" value="3" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="travelers">Entity Count (Travelers)</label>
+                        <input type="number" id="travelers" name="travelers" min="1" max="20" value="2" required>
+                    </div>
+                </div>
+
+                <div class="btn-container">
+                    <button type="submit" class="submit-btn" id="generate-btn">
+                        <span class="btn-text">Generate Itinerary</span>
+                        <div class="loader-bar hidden"></div>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-container hidden" id="results-section">
+            
+            <div class="hud-top grid-3">
+                <div class="weather-widget glass-panel">
+                    <div class="widget-header">
+                        <h3>Atmos_Data</h3>
+                        <span class="status-dot"></span>
+                    </div>
+                    <div class="weather-content">
+                        <div class="weather-main">
+                            <img id="weather-icon" src="" alt="Weather">
+                            <div class="temp-readout">
+                                <span class="temp" id="temp-val">--</span><span class="unit">°C</span>
+                            </div>
+                        </div>
+                        <div class="weather-details">
+                            <p class="desc" id="weather-desc">...</p>
+                            <p class="weather-advice" id="weather-advice">...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="finance-widget glass-panel">
+                    <div class="widget-header">
+                        <h3>Financial_Estimate</h3>
+                    </div>
+                    <div class="finance-content">
+                        <div class="cost-readout">
+                            <span class="currency">$</span><span class="total-cost" id="total-cost">---</span>
+                        </div>
+                        <p class="cost-desc">Estimated total based on parameters (<span id="cost-details-txt"></span>).</p>
+                    </div>
+                </div>
+
+                <div class="export-widget glass-panel">
+                    <div class="widget-header">
+                        <h3>Data_Export</h3>
+                    </div>
+                    <div class="export-content">
+                        <p>Compile current itinerary matrix into a portable document format.</p>
+                        <button id="export-pdf-btn" class="action-btn outline">Download PDF Grid</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lodging Protocols -->
+            <div class="lodging-section glass-panel">
+                <h2>Lodging Protocols</h2>
+                <div class="hotel-grid" id="hotels-container">
+                    <!-- Hotels injected here -->
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <!-- Itinerary Details -->
+                <div class="itinerary-details glass-panel">
+                    <div class="itinerary-header">
+                        <h2>Timeline Data</h2>
+                    </div>
+                    <div id="days-container" class="timeline">
+                        <!-- Days injected here -->
+                    </div>
+                </div>
+
+                <!-- Map View -->
+                <div class="map-card glass-panel">
+                    <div class="map-header">
+                        <h2>Map View</h2>
+                    </div>
+                    <div class="map-wrapper">
+                        <div id="map"></div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="script.js"></script>
+</body>
+</html>
